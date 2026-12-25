@@ -1,0 +1,226 @@
+/* The front page: one screen of words over one picture (still.css, horizon.js). */
+
+@font-face {
+  font-family: 'STIX Two Text';
+  font-weight: 400;
+  font-display: swap;
+  src: url('stix-two-text-headline.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-weight: 400 500;
+  font-display: swap;
+  src: url('inter-latin.woff2') format('woff2');
+}
+
+/* What stands there until the headline's face has come: as wide as it. */
+@font-face {
+  font-family: 'Headline until then';
+  src: local('Times New Roman'), local('Liberation Serif'), local('Tinos');
+  size-adjust: 106%;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+:root {
+  color-scheme: light;
+  --paper: #fbfaf8;
+  --ink: #14171f;
+  --ink-hover: #363b48;
+  --ink-quiet: #565b67;
+  --mark: #ea4f33;
+  --hairline: rgb(20 23 31 / 0.16);
+  --lifted: rgb(255 255 255 / 0.7);
+  --focus: #1d4ed8;
+
+  --vh: 1vh;
+  --edge: max(20px, 6vw);
+  /* The cell: its radius, how much of the window lies below its highest point, and half the width of the light on its rim.
+     And the headline's size. */
+  --r: max(135 * var(--vh), 105vw);
+  --below: calc(30 * var(--vh));
+  --type: max(clamp(2.25rem, 4.9vw, 4.25rem), 3.54vw);
+  --wide: min(17.19deg, atan2(30vw, 100 * var(--vh)));
+
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --paper: #090a0e;
+  --ink: #f4f4f2;
+  --ink-hover: #d5d6d8;
+  --ink-quiet: #a3a7b1;
+  --mark: #f4603f;
+  --hairline: rgb(244 244 242 / 0.2);
+  --lifted: rgb(244 244 242 / 0.12);
+  --focus: #8ab4ff;
+}
+
+/* The window's height with a phone's bars shown. */
+@supports (height: 1svh) { :root { --vh: 1svh; } }
+
+body { margin: 0; }
+a { color: inherit; }
+
+/* --- The page ---------------------------------------------------------------------------------------------------- */
+
+/* Three rows, and the cell begins where the third does: however large the reader's type, the words stay above its edge.
+   Only then is the page taller than the window, and scrolls, the picture with it. */
+.page {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: calc(100 * var(--vh));
+  display: grid;
+  grid-template: auto 1fr auto / minmax(0, 1fr);
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: max(clamp(14px, 3vh, 36px), env(safe-area-inset-top)) max(var(--edge), env(safe-area-inset-right)) 0 max(var(--edge), env(safe-area-inset-left));
+}
+
+/* As high as its mark, which reaches the drawing's edge: a browser cuts at whole pixels there, so nothing is cut. */
+.logo { flex: 0 1 auto; min-width: 0; height: clamp(32px, 1.5rem + 0.9vw, 48px); overflow: visible; fill: currentColor; }
+.logo .cell { fill: var(--mark); }
+.logo .light { fill: #ffffff; }
+
+.themes { flex: none; display: flex; margin: 0 -8px 0 0; padding: 0; border: 0; min-inline-size: 0; color: var(--ink-quiet); }
+.themes legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.themes label { position: relative; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; cursor: pointer; }
+.themes label::before { content: ''; position: absolute; inset: 6px; border-radius: 50%; border: 1px solid transparent; }
+.themes label:hover, .themes label:has(:checked) { color: var(--ink); }
+.themes label:has(:checked)::before { background: var(--lifted); border-color: var(--hairline); }
+.themes label:has(:focus-visible)::before { outline: 2px solid var(--focus); outline-offset: 2px; }
+.themes input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: inherit; }
+.themes svg { position: relative; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+
+main { align-self: center; padding: calc(3 * var(--vh)) max(20px, 5vw) calc(8 * var(--vh)); text-align: center; }
+
+h1 {
+  margin: 0 auto;
+  max-width: 13.2em;
+  font: 400 min(1.16 * var(--type), 10.7vw) / 1.06 'STIX Two Text', 'Headline until then', serif;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+h1 span { white-space: nowrap; }
+
+.ways {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px clamp(16px, 2vw, 30px);
+  margin: clamp(18px, 4.4vh, 52px) 0 0;
+  font-size: clamp(1rem, 0.8rem + 0.3vw, 1.5rem);
+  letter-spacing: -0.011em;
+}
+
+.ways a { display: inline-flex; align-items: center; min-height: 3em; }
+.open { padding: 0 1.5em; border-radius: 999px; background: var(--ink); color: var(--paper); font-weight: 500; text-decoration: none; }
+.open:hover { background: var(--ink-hover); }
+.docs { text-decoration: underline 1px; text-underline-offset: 5px; }
+.docs:hover { text-decoration-color: transparent; }
+
+/* On the body of the cell. */
+footer {
+  min-height: var(--below);
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-end;
+  justify-content: center;
+  gap: 2px clamp(18px, 2vw, 30px);
+  padding: calc(8 * var(--vh)) 20px max(clamp(12px, 2.8vh, 32px), env(safe-area-inset-bottom));
+  font-size: clamp(0.8125rem, 0.62rem + 0.2vw, 1rem);
+  color: var(--ink-quiet);
+}
+
+footer a { display: inline-flex; align-items: center; min-height: 28px; text-decoration: none; }
+footer a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; border-radius: 3px; }
+.open:focus-visible { border-radius: 999px; }
+
+/* --- The picture ------------------------------------------------------------------------------------------------- */
+
+/* The still. Its colors are in still.css: its own are those of the cell without its light, ::before is the light. As the
+   grid's third row begins at the cell's highest point, so does .picture, and horizon.js reads it from there. */
+.picture { position: absolute; z-index: -1; grid-row-start: 3; inset: 0; }
+.still { position: absolute; inset: calc(var(--below) - 100 * var(--vh)) 0 0; }
+.still::before { content: ''; position: absolute; inset: 0; will-change: opacity; animation: rise 3s 0.3s cubic-bezier(0.215, 0.61, 0.355, 1) backwards; }
+@keyframes rise { from { opacity: 0; } }
+
+.night { opacity: 0; visibility: hidden; }
+[data-theme='dark'] .night { opacity: 1; visibility: visible; }
+
+canvas { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; min-height: calc(100 * var(--vh)); opacity: 0; }
+.is-live canvas { opacity: 1; }
+.is-live .still { visibility: hidden; }
+
+/* From day to night in 0.8 seconds. The ink changes within a tenth of a second at the moment when the old and the new one
+   stand out equally from the ground, so that the words can be read before and after it. */
+.is-settled {
+  --turn: 0.8s cubic-bezier(0.333, 0, 0.667, 1);
+  --ink-turn: 0.08s 0.34s;
+  transition: background-color var(--turn);
+}
+.is-settled[data-theme='dark'] { --ink-turn: 0.08s 0.39s; }
+.is-settled :is(header, main, footer, .open, .themes, .cell) { transition: color var(--ink-turn), background-color var(--ink-turn), fill var(--ink-turn); }
+.is-settled .night { transition: opacity var(--turn), visibility 0.8s; }
+.is-settled canvas { transition: opacity 0.5s; }
+.is-settled.is-live .still { transition: visibility 0s 0.5s; }
+
+/* --- Other windows ----------------------------------------------------------------------------------------------- */
+
+/* Taller than wide. */
+@media (max-aspect-ratio: 1/1) { :root { --below: calc(26 * var(--vh)); --type: clamp(2.25rem, 6.1vw, 4.25rem); } }
+
+/* The narrowest phones: every row still fits its line. */
+@media (max-width: 359px) {
+  .ways { column-gap: 16px; }
+  .open { padding: 0 20px; }
+  footer { column-gap: 14px; }
+}
+
+/* A phone held sideways. */
+@media (max-height: 480px) {
+  :root { --below: calc(22 * var(--vh)); --type: min(4.9vw, 8.8 * var(--vh)); }
+  header { padding-top: 10px; }
+  .ways { margin-top: 12px; }
+  .ways a { min-height: 44px; }
+  main { padding-top: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+
+/* Windows' contrast themes draw every color themselves: the picture leaves the text alone. */
+@media (forced-colors: active) {
+  .picture, canvas { display: none; }
+  .open { border: 1px solid; }
+  .themes svg { forced-color-adjust: auto; }
+  .themes label:has(:checked)::before { border: 2px solid Highlight; }
+}
+
+/* On paper: the words, dark on white, whatever the theme. */
+@media print {
+  /* Paper does not wait for the turn from night to day. */
+  *, *::before, *::after { transition: none !important; }
+  .picture, canvas, .themes { display: none; }
+  :root, [data-theme='dark'] { --paper: #ffffff; --ink: #14171f; --ink-quiet: #565b67; --mark: #ea4f33; }
+  .page { min-height: 0; }
+  .open { border: 1px solid; background: none; color: inherit; }
+}
